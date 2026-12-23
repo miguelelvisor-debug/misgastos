@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { auth, db } from "./firebase";
+import DashboardOverview from "./DashboardOverview";
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, onAuthStateChanged, updateProfile,
@@ -305,7 +306,7 @@ function GroupScreen({ user, onGroup }) {
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
 function Dashboard({ user, groupInit, onBack }) {
   const [group, setGroup] = useState(groupInit);
-  const [tab, setTab] = useState("gastos");
+  const [tab, setTab] = useState("inicio");
   const [expenses, setExpenses] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
   const [showDetail, setShowDetail] = useState(null);
@@ -479,8 +480,12 @@ function Dashboard({ user, groupInit, onBack }) {
 
         {/* Total card */}
         <div style={{ background: C.black, borderRadius: "14px", padding: "20px", marginBottom: "20px" }}>
-          <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.8px" }}>Total gastado</div>
-          <div style={{ fontSize: "34px", fontWeight: 700, color: C.white, letterSpacing: "-1px", marginTop: "4px" }}>{fmt(totalSpent)}</div>
+          <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.8px" }}>Total gastado este mes</div>
+          <div style={{ fontSize: "34px", fontWeight: 700, color: C.white, letterSpacing: "-1px", marginTop: "4px" }}>{fmt(expenses.reduce((sum, e) => {
+            const date = e.createdAt?.toDate ? e.createdAt.toDate() : (e.createdAt ? new Date(e.createdAt) : null);
+            const now = new Date();
+            return date && date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() ? sum + (e.amount || 0) : sum;
+          }, 0))}</div>
           <div style={{ marginTop: "14px", display: "flex", flexDirection: "column", gap: "6px" }}>
             {(() => {
               const d = debts();
@@ -501,13 +506,24 @@ function Dashboard({ user, groupInit, onBack }) {
 
         {/* Tabs */}
         <div style={{ display: "flex", gap: "4px", marginBottom: "16px", borderBottom: `1px solid ${C.border}`, paddingBottom: "0" }}>
-          {[["gastos", "Gastos"], ["deudas", "Deudas"], ["resumen", "Resumen"]].map(([t, label]) => (
+          {[["inicio", "Inicio"], ["gastos", "Gastos"], ["deudas", "Deudas"], ["resumen", "Resumen"]].map(([t, label]) => (
             <button key={t} onClick={() => setTab(t)}
               style={{ padding: "8px 14px", border: "none", background: "transparent", fontFamily: "inherit", fontSize: "13px", fontWeight: 600, cursor: "pointer", color: tab === t ? C.black : C.muted, borderBottom: `2px solid ${tab === t ? C.black : "transparent"}`, marginBottom: "-1px" }}>
               {label}
             </button>
           ))}
         </div>
+
+        {/* ── INICIO ── */}
+        {tab === "inicio" && (
+          <DashboardOverview
+            expenses={expenses}
+            group={group}
+            catInfo={catInfo}
+            onSelectExpense={setShowDetail}
+            onShowExpenses={() => setTab("gastos")}
+          />
+        )}
 
         {/* ── GASTOS ── */}
         {tab === "gastos" && (
