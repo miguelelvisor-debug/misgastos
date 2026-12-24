@@ -9,13 +9,13 @@
   "theme_color": "#111111",
   "icons": [
     {
-      "src": "/icons/misgastos-icon.svg",
+      "src": "/icons/misgastos-icon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/icons/apple-touch-icon.png",
+      "src": "/icons/apple-touch-icon.png?v=2",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
