@@ -808,7 +808,7 @@ export default function App() {
         <button aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
           title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
           onClick={toggleTheme}
-          style={{ position:"fixed", top:"max(env(safe-area-inset-top),12px)", right:"16px", zIndex:50, width:"40px", height:"40px", borderRadius:"50%", border:"1px solid var(--border)", background:"var(--surface)", color:"var(--text)", fontSize:"18px", cursor:"pointer", boxShadow:"0 2px 10px rgba(0,0,0,.08)" }}>
+          style={{ position:"fixed", bottom:"max(env(safe-area-inset-bottom),24px)", left:"20px", zIndex:50, width:"40px", height:"40px", borderRadius:"50%", border:"1px solid var(--border)", background:"var(--surface)", color:"var(--text)", fontSize:"18px", cursor:"pointer", boxShadow:"0 2px 10px rgba(0,0,0,.08)" }}>
           {theme === "dark" ? "☀️" : "🌙"}
         </button>
         {!user && <AuthScreen />}
