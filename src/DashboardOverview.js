@@ -1,9 +1,9 @@
 import React from "react";
 
 const COLORS = {
-  border: "#e8e8e4",
-  black: "#111111",
-  muted: "#999999",
+  border: "var(--border)",
+  black: "var(--text)",
+  muted: "var(--muted)",
   green: "#16a34a",
   red: "#dc2626",
 };
@@ -62,7 +62,7 @@ export default function DashboardOverview({ expenses, group, catInfo, onSelectEx
     .slice(0, 5);
   const monthName = now.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
 
-  const card = { background: "#fff", border: "1px solid " + COLORS.border, borderRadius: "14px", padding: "16px 18px", marginBottom: "10px" };
+  const card = { background: "var(--surface)", border: "1px solid " + COLORS.border, borderRadius: "14px", padding: "16px 18px", marginBottom: "10px" };
   const heading = { fontWeight: 700, fontSize: "15px", marginBottom: "14px" };
   const label = { color: COLORS.muted, fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.7px", marginBottom: "7px" };
   const track = { height: "6px", borderRadius: "10px", background: COLORS.border, overflow: "hidden" };
@@ -140,7 +140,7 @@ export default function DashboardOverview({ expenses, group, catInfo, onSelectEx
           {trend.map(month => (
             <div key={month.key} style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", gap: "7px" }}>
               <div style={{ height: "94px", width: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <div title={money(month.total)} style={{ width: "min(26px, 100%)", height: (month.total > 0 ? Math.max(5, month.total / trendMax * 94) : 3) + "px", borderRadius: "6px 6px 2px 2px", background: month.key === currentKey ? COLORS.black : "#c9c9c3" }} />
+                <div title={money(month.total)} style={{ width: "min(26px, 100%)", height: (month.total > 0 ? Math.max(5, month.total / trendMax * 94) : 3) + "px", borderRadius: "6px 6px 2px 2px", background: month.key === currentKey ? COLORS.black : "var(--chart-muted)" }} />
               </div>
               <span style={{ color: COLORS.muted, fontSize: "10px", textTransform: "capitalize" }}>{month.label}</span>
             </div>

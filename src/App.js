@@ -23,15 +23,15 @@ const CATS = [
 ];
 
 const C = {
-  bg:     "#f9f9f7",
-  white:  "#ffffff",
-  black:  "#111111",
-  muted:  "#999999",
-  border: "#e8e8e4",
-  accent: "#111111",
+  bg:     "var(--bg)",
+  white:  "var(--surface)",
+  black:  "var(--text)",
+  muted:  "var(--muted)",
+  border: "var(--border)",
+  accent: "var(--text)",
   green:  "#16a34a",
   red:    "#dc2626",
-  tag:    "#f0f0ec",
+  tag:    "var(--tag)",
 };
 
 function uid8() { return Math.random().toString(36).slice(2, 10).toUpperCase(); }
@@ -464,7 +464,7 @@ function Dashboard({ user, groupInit, onBack }) {
           <div style={{ position: "relative" }}>
             <button style={S.btnSm} onClick={() => setShowMenu(v => !v)}>···</button>
             {showMenu && (
-              <div style={{ position: "absolute", right: 0, top: "40px", background: "#fff", borderRadius: "12px", border: `1px solid ${C.border}`, boxShadow: "0 4px 20px rgba(0,0,0,0.1)", minWidth: "160px", zIndex: 30, overflow: "hidden" }}>
+              <div style={{ position: "absolute", right: 0, top: "40px", background: C.white, borderRadius: "12px", border: `1px solid ${C.border}`, boxShadow: "0 4px 20px rgba(0,0,0,0.1)", minWidth: "160px", zIndex: 30, overflow: "hidden" }}>
                 <div onClick={() => { setShowMenu(false); onBack(); }}
                   style={{ padding: "13px 16px", fontSize: "14px", cursor: "pointer", borderBottom: `1px solid ${C.border}` }}>
                   ← Volver a grupos
@@ -775,6 +775,16 @@ function Dashboard({ user, groupInit, onBack }) {
 export default function App() {
   const [user, setUser] = useState(undefined);
   const [group, setGroup] = useState(null);
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem("misgastos-theme") || "light"; }
+    catch { return "light"; }
+  });
+
+  const toggleTheme = () => setTheme(current => {
+    const next = current === "dark" ? "light" : "dark";
+    try { localStorage.setItem("misgastos-theme", next); } catch {}
+    return next;
+  });
 
   useEffect(() => { return onAuthStateChanged(auth, u => setUser(u || null)); }, []);
 
@@ -786,12 +796,25 @@ export default function App() {
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         @keyframes spin { to { transform: rotate(360deg); } }
         * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-        input:focus { border-color: #111 !important; }
+        input:focus { border-color: var(--text) !important; }
         ::-webkit-scrollbar { display: none; }
+        [data-theme="light"] { --bg:#f9f9f7; --surface:#ffffff; --text:#111111; --muted:#999999; --border:#e8e8e4; --tag:#f0f0ec; --chart-muted:#c9c9c3; color-scheme:light; }
+        [data-theme="dark"] { --bg:#111315; --surface:#1c2024; --text:#f2f3f4; --muted:#9ba3ab; --border:#30363d; --tag:#292f35; --chart-muted:#505861; color-scheme:dark; }
+        [data-theme] { min-height:100dvh; background:var(--bg); color:var(--text); transition:background .2s ease,color .2s ease; }
+        [data-theme] input { background:var(--surface) !important; color:var(--text) !important; border-color:var(--border) !important; }
+        [data-theme="dark"] select, [data-theme="dark"] textarea { background:var(--surface); color:var(--text); }
       `}</style>
-      {!user && <AuthScreen />}
-      {user && !group && <GroupScreen user={user} onGroup={setGroup} />}
-      {user && group && <Dashboard user={user} groupInit={group} onBack={() => setGroup(null)} />}
+      <div data-theme={theme}>
+        <button aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
+          title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+          onClick={toggleTheme}
+          style={{ position:"fixed", bottom:"max(env(safe-area-inset-bottom),24px)", left:"20px", zIndex:50, width:"40px", height:"40px", borderRadius:"50%", border:"1px solid var(--border)", background:"var(--surface)", color:"var(--text)", fontSize:"18px", cursor:"pointer", boxShadow:"0 2px 10px rgba(0,0,0,.08)" }}>
+          {theme === "dark" ? "☀️" : "🌙"}
+        </button>
+        {!user && <AuthScreen />}
+        {user && !group && <GroupScreen user={user} onGroup={setGroup} />}
+        {user && group && <Dashboard user={user} groupInit={group} onBack={() => setGroup(null)} />}
+      </div>
     </>
   );
 }
