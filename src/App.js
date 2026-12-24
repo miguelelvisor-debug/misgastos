@@ -495,7 +495,7 @@ function Dashboard({ user, groupInit, onBack }) {
               return d.map((debt, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
                   <span style={{ color: "#f87171", fontWeight: 700 }}>{(group.memberNames[debt.from] || "?").split(" ")[0]}</span>
-                  <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "11px" }}>debe</span>
+                  <span style={{ color: "var(--debt-label)", fontSize: "11px" }}>debe</span>
                   <span style={{ color: "#4ade80", fontWeight: 700 }}>{(group.memberNames[debt.to] || "?").split(" ")[0]}</span>
                   <span style={{ marginLeft: "auto", color: C.white, fontWeight: 700 }}>{fmt(debt.amount)}</span>
                 </div>
@@ -780,6 +780,14 @@ export default function App() {
     catch { return "light"; }
   });
 
+  useEffect(() => {
+    const bg = theme === "dark" ? "#111315" : "#f9f9f7";
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", bg);
+  }, [theme]);
+
   const toggleTheme = () => setTheme(current => {
     const next = current === "dark" ? "light" : "dark";
     try { localStorage.setItem("misgastos-theme", next); } catch {}
@@ -798,8 +806,8 @@ export default function App() {
         * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
         input:focus { border-color: var(--text) !important; }
         ::-webkit-scrollbar { display: none; }
-        [data-theme="light"] { --bg:#f9f9f7; --surface:#ffffff; --text:#111111; --muted:#999999; --border:#e8e8e4; --tag:#f0f0ec; --chart-muted:#c9c9c3; color-scheme:light; }
-        [data-theme="dark"] { --bg:#111315; --surface:#1c2024; --text:#f2f3f4; --muted:#9ba3ab; --border:#30363d; --tag:#292f35; --chart-muted:#505861; color-scheme:dark; }
+        [data-theme="light"] { --bg:#f9f9f7; --surface:#ffffff; --text:#111111; --muted:#999999; --border:#e8e8e4; --tag:#f0f0ec; --chart-muted:#c9c9c3; --debt-label:rgba(255,255,255,0.4); color-scheme:light; }
+        [data-theme="dark"] { --bg:#111315; --surface:#1c2024; --text:#f2f3f4; --muted:#9ba3ab; --border:#30363d; --tag:#292f35; --chart-muted:#505861; --debt-label:#050e23; color-scheme:dark; }
         [data-theme] { min-height:100dvh; background:var(--bg); color:var(--text); transition:background .2s ease,color .2s ease; }
         [data-theme] input { background:var(--surface) !important; color:var(--text) !important; border-color:var(--border) !important; }
         [data-theme="dark"] select, [data-theme="dark"] textarea { background:var(--surface); color:var(--text); }
