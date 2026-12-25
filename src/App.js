@@ -166,7 +166,7 @@ function AuthScreen() {
 }
 
 // ─── GROUPS ──────────────────────────────────────────────────────────────────
-function GroupScreen({ user, onGroup }) {
+function GroupScreen({ user, onGroup, autoSelect }) {
   const [groups, setGroups] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
@@ -179,9 +179,19 @@ function GroupScreen({ user, onGroup }) {
     if (!user) return;
     return onSnapshot(
       query(collection(db, "groups"), where("members", "array-contains", user.uid)),
-      snap => setGroups(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+      snap => {
+        const userGroups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setGroups(userGroups);
+        if (autoSelect) {
+          let lastGroupId = null;
+          try { lastGroupId = localStorage.getItem("misgastos-last-group"); } catch {}
+          const lastGroup = userGroups.find(g => g.id === lastGroupId);
+          const groupToOpen = userGroups.length === 1 ? userGroups[0] : lastGroup;
+          if (groupToOpen) onGroup(groupToOpen);
+        }
+      }
     );
-  }, [user]);
+  }, [user, autoSelect, onGroup]);
 
   const createGroup = async () => {
     if (!groupName.trim()) return;
@@ -775,6 +785,11 @@ function Dashboard({ user, groupInit, onBack }) {
 export default function App() {
   const [user, setUser] = useState(undefined);
   const [group, setGroup] = useState(null);
+  const [autoSelectGroup, setAutoSelectGroup] = useState(true);
+  const handleGroupSelect = useCallback((selectedGroup) => {
+    setGroup(selectedGroup);
+    try { localStorage.setItem("misgastos-last-group", selectedGroup.id); } catch {}
+  }, []);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("misgastos-theme") || "light"; }
     catch { return "light"; }
@@ -794,7 +809,7 @@ export default function App() {
     return next;
   });
 
-  useEffect(() => { return onAuthStateChanged(auth, u => setUser(u || null)); }, []);
+  useEffect(() => { return onAuthStateChanged(auth, u => { setUser(u || null); if (!u) { setGroup(null); setAutoSelectGroup(true); } }); }, []);
 
   if (user === undefined) return <Spinner />;
 
@@ -820,8 +835,8 @@ export default function App() {
           {theme === "dark" ? "☀️" : "🌙"}
         </button>
         {!user && <AuthScreen />}
-        {user && !group && <GroupScreen user={user} onGroup={setGroup} />}
-        {user && group && <Dashboard user={user} groupInit={group} onBack={() => setGroup(null)} />}
+        {user && !group && <GroupScreen user={user} onGroup={handleGroupSelect} autoSelect={autoSelectGroup} />}
+        {user && group && <Dashboard user={user} groupInit={group} onBack={() => { setAutoSelectGroup(false); setGroup(null); }} />}
       </div>
     </>
   );
